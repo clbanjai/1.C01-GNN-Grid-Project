@@ -1,0 +1,42 @@
+# Name of the reference PGLib case. Must be a valid PGLib case name.
+pglib_case = "pglib_opf_case30_ieee"
+floating_point_type = "Float32"
+
+[sampler]
+# data sampler options
+[sampler.load]
+noise_type = "ScaledUniform"
+l          = 0.6                # Lower bound of base load factor
+u          = 1.0                # Upper bound of base load factor
+sigma      = 0.20               # Relative (multiplicative) noise level.
+
+
+[OPF]
+
+[OPF.ACOPF]
+type = "ACOPF"
+solver.name = "Ipopt"
+solver.attributes.tol = 1e-6
+solver.attributes.linear_solver = "ma27"
+
+[OPF.DCOPF]
+# Formulation/solver options
+type = "DCOPF"
+solver.name = "HiGHS"
+
+[OPF.SOCOPF]
+type = "SOCOPF"
+solver.name = "Clarabel"
+# Tight tolerances
+solver.attributes.tol_gap_abs    = 1e-6
+solver.attributes.tol_gap_rel    = 1e-6
+solver.attributes.tol_feas       = 1e-6
+solver.attributes.tol_infeas_rel = 1e-6
+solver.attributes.tol_ktratio    = 1e-6
+# Reduced accuracy settings
+solver.attributes.reduced_tol_gap_abs    = 1e-6
+solver.attributes.reduced_tol_gap_rel    = 1e-6
+solver.attributes.reduced_tol_feas       = 1e-6
+solver.attributes.reduced_tol_infeas_abs = 1e-6
+solver.attributes.reduced_tol_infeas_rel = 1e-6
+solver.attributes.reduced_tol_ktratio    = 1e-6

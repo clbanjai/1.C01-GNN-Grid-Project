@@ -1,0 +1,34 @@
+# Project-wide conda environment for the Python codebase
+# (every "level N - ..." folder uses this same env).
+# Julia code under "julia files/" is independent and not covered here.
+#
+# Create:
+#   conda env create -f environment.yml
+# Update after editing:
+#   conda env update -f environment.yml --prune
+# Activate:
+#   conda activate c01-gnn
+
+name: c01-gnn
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+
+  # Scientific stack (conda for binary compatibility)
+  - numpy
+  - pandas
+  - scipy
+  - pyyaml
+  - scikit-learn
+  - matplotlib
+  - tqdm
+  - numba             # JITs pandapower's NR loop (~5-10x speedup at L3+)
+
+  # ML + power-systems libraries via pip (cleaner on Windows than conda channels)
+  - pip:
+      - pandapower
+      - torch
+      - torch-geometric

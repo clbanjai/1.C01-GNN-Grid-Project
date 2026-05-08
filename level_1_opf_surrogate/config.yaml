@@ -1,0 +1,32 @@
+# Level 1 — supervised AC OPF surrogate.
+# Flat config. Every later level copies this file and edits in place.
+
+# ---- data ----
+# Looks for "<case_name>_opf.npz" under data_path.
+# Override at the CLI with `python train.py --case case30_pglearn` etc.
+case_name: case14_pglearn
+data_path: ../level_0_infrastructure/data    # relative path to L0's NPZ output
+
+# ---- model ----
+model: mpnn               # one of: linear, mlp, sage, mpnn
+hidden_dim: 64
+num_layers: 3
+
+# ---- training ----
+batch_size: 64
+epochs: 50
+lr: 1.0e-3
+k_folds: 5
+patience: 10              # early stopping on val MSE (data-fit term)
+seed: 0
+device: auto              # auto | cpu | cuda
+
+# ---- physics-aware loss (L1 hinge penalty on bus bounds) ----
+# Total loss = MSE(y_norm) + lambda_t * hinge(denorm pred), where
+# hinge enforces V in [V_min, V_max] and (P_g, Q_g) in their gen bounds.
+# Penalty is L1 (not squared) so the gradient stays = lambda for any violation.
+# Set lambda_constraint to 0.0 to recover plain MSE.
+# lambda_t ramps linearly from 0 to lambda_constraint over the first
+# constraint_warmup_epochs epochs, then stays flat.
+lambda_constraint: 5.0
+constraint_warmup_epochs: 5

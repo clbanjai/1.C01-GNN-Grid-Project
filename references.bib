@@ -1,0 +1,267 @@
+@article{chen2023graphsage,
+  author  = {Chen, Chuchu and Li, Qiang and Chen, Li and Liang, Yule and Huang, Hui},
+  title   = {An Improved {GraphSAGE} to Detect Power System Anomaly Based on Time-Neighbor Feature},
+  journal = {Energy Reports},
+  volume  = {9},
+  number  = {Supplement 1},
+  pages   = {930--937},
+  year    = {2023},
+  month   = {March}
+}
+
+@article{klamkin2025pglearn,
+  author  = {Klamkin, Michael and Tanneau, Mathieu and Van Hentenryck, Pascal},
+  title   = {{PGLearn} -- An Open-Source Learning Toolkit for Optimal Power Flow},
+  journal = {arXiv preprint arXiv:2505.22825},
+  year    = {2025}
+}
+
+@article{liu2025gnncongestion,
+  author  = {Liu, Chongda},
+  title   = {Graph Neural Network Models for Congestion Prediction in Power Markets},
+  journal = {SSRN Electronic Journal},
+  year    = {2025},
+  month   = {May},
+  note    = {Working Paper, Unpublished Manuscript, SSRN 5798322}
+}
+
+@article{zhang2024operationalrisk,
+  author  = {Zhang, Yadong and Karve, Pranav M. and Mahadevan, Sankaran},
+  title   = {Graph Neural Networks for Power Grid Operational Risk Assessment Under Evolving Grid Topology},
+  journal = {arXiv preprint arXiv:2405.07343},
+  year    = {2024}
+}
+
+@article{tinney1967newton,
+  author  = {Tinney, William F. and Hart, Clifford E.},
+  title   = {Power Flow Solution by {N}ewton's Method},
+  journal = {IEEE Transactions on Power Apparatus and Systems},
+  volume  = {PAS-86},
+  number  = {11},
+  pages   = {1449--1460},
+  year    = {1967},
+  month   = {November},
+  doi     = {10.1109/TPAS.1967.291823}
+}
+
+@book{wood2013power,
+  author    = {Wood, Allen J. and Wollenberg, Bruce F. and Shebl{\'e}, Gerald B.},
+  title     = {Power Generation, Operation, and Control},
+  edition   = {3},
+  publisher = {Wiley},
+  year      = {2013},
+  address   = {Hoboken, NJ}
+}
+
+% =============================================================================
+% Pivot references (May 2026): AC OPF surrogate + market-manipulation detection.
+% Comments above each entry are working notes — kept here, not in the rendered
+% bibliography. Tier tags: [must-read] = direct comparable / foundational;
+% [cite] = relevant prior work to acknowledge; [baseline] = use as the
+% non-spatial / non-counterfactual benchmark.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% L1: GNN surrogate for AC OPF
+% -----------------------------------------------------------------------------
+
+% [must-read, L1] Heterogeneous MPNN + scalable transformer + physics-informed
+% positional encodings. <1% optimality gap on default topologies (14-2000 buses),
+% <=3% zero-shot N-1 generalization, ~5000x speedup vs IPOPT. Evaluates on
+% PGLearn + GridFM-DataKit. This is the SOTA bar L1 should be compared against;
+% also relevant for L5a (cross-grid via size generalization). Important caveat
+% raised in the paper: uncorrelated bus-load perturbation produces too-similar
+% dispatches across scenarios — flag for our self-generated track at L0.
+@article{arowolo2025hhmpnn,
+  author  = {Arowolo, Olayiwola and Cremer, Jochen L.},
+  title   = {Towards Generalization of Graph Neural Networks for {AC} Optimal Power Flow},
+  journal = {arXiv preprint arXiv:2510.06860},
+  year    = {2025}
+}
+
+% [cite, L1] Heterogeneous GNN with differentiable constraint-penalty
+% regularization in the node loss. Reports ~2 orders of magnitude improvement
+% over homogeneous GNN baselines across grid topologies. Earlier (and simpler)
+% than HH-MPNN; useful as the canonical "heterogeneous-graph treatment of
+% buses/gens/loads/lines" reference for L1's architecture section.
+@article{ghamizi2024opfhgnn,
+  author  = {Ghamizi, Salah and Ma, Aoxiang and Cao, Jun and Rodr{\'{i}}guez Cort{\'e}s, Pedro},
+  title   = {{OPF-HGNN}: Generalizable Heterogeneous Graph Neural Networks for {AC} Optimal Power Flow},
+  journal = {arXiv preprint arXiv:2403.00892},
+  year    = {2024}
+}
+
+% [cite, L1/L4] Physics-informed GNN that solves AC-OPF *without* inequality
+% constraint violations (uses H-PINN hard-constraint variant). Most relevant
+% reference if/when L1's exit criterion includes "constraint-violation rate=0"
+% as a hard metric, which hello.md effectively requires. Tested on IEEE 9, 24,
+% 30, 118.
+@article{varbella2024pinco,
+  author  = {Varbella, Anna and Briens, Damien and Gjorgiev, Blazhe and D'Inverno, Giuseppe Alessio and Sansavini, Giovanni},
+  title   = {Physics-Informed {GNN} for Non-linear Constrained Optimization: {PINCO} a Solver for the {AC}-Optimal Power Flow},
+  journal = {arXiv preprint arXiv:2410.04818},
+  year    = {2024}
+}
+
+% -----------------------------------------------------------------------------
+% L2: Warm-starting the interior-point solver
+% -----------------------------------------------------------------------------
+
+% [must-read, L2] Models the IPM central path as a time series; an LSTM
+% projects forward from the first few stable iterations (which carry the most
+% information) instead of grinding through the ill-conditioned later steps.
+% Up to 94% solution-time reduction and 85.5% fewer iterations on 2869-bus
+% European HV system, with feasibility guaranteed via a final IPM refinement.
+% This is the direct comparable for our L2 metrics; the iterations-saved bar
+% they report is what we measure against.
+@article{amani2025lipm,
+  author  = {Amani, Farshad and Kargarian, Amin and Vaidyanathan, Ramachandran},
+  title   = {Learning Interior Point Method for {AC} and {DC} Optimal Power Flow},
+  journal = {arXiv preprint arXiv:2508.19146},
+  year    = {2025}
+}
+
+% [cite, L2] Earlier NN-emulates-IPM-iterations baseline. Trains an NN to
+% iterate cheaply until close to convergence, then closes with a power-flow
+% step for AC feasibility. Tested up to 1354 buses, sub-second laptop solves.
+% Useful as the "where this thread started" reference; our framing improves
+% on it by integrating with the solver instead of replacing it.
+@article{baker2020emulating,
+  author  = {Baker, Kyri},
+  title   = {Emulating {AC OPF} Solvers for Obtaining Sub-second Feasible, Near-Optimal Solutions},
+  journal = {arXiv preprint arXiv:2012.10031},
+  year    = {2020}
+}
+
+% [cite, L2/L3] Predicts dual variables with one NN and primal solutions with
+% another, then uses the predicted point as a warm start. Most relevant for
+% L3 if we end up needing duals (KKT multipliers) for tight binding-constraint
+% detection — the architecture for predicting duals from data is here.
+@article{zhang2021lagrangian,
+  author  = {Zhang, Ling and Zhang, Baosen},
+  title   = {Learning to Solve the {AC} Optimal Power Flow via a {Lagrangian} Approach},
+  journal = {arXiv preprint arXiv:2110.01653},
+  year    = {2021}
+}
+
+% -----------------------------------------------------------------------------
+% L3: Strategic-bidding detection and counterfactual benchmarking
+% -----------------------------------------------------------------------------
+
+% [must-read, L3 — economics foundation] THE canonical paper on counterfactual
+% competitive benchmarking in electricity markets. Decomposes payments into
+% production cost / inframarginal competitive rents / market-power exercise.
+% On California 1998-2000: in summer 2000, 59% of the $8.98B in wholesale
+% expenditure was attributed to market power. Our L3 is the per-generator,
+% GNN-powered version of what BBW did by hand on aggregated quantities — the
+% one-sentence pitch should literally be "BBW (2002) + GNN OPF surrogate as
+% the per-generator counterfactual."
+@article{borenstein2002measuring,
+  author  = {Borenstein, Severin and Bushnell, James B. and Wolak, Frank A.},
+  title   = {Measuring Market Inefficiencies in {California}'s Restructured Wholesale Electricity Market},
+  journal = {American Economic Review},
+  volume  = {92},
+  number  = {5},
+  pages   = {1376--1405},
+  year    = {2002},
+  doi     = {10.1257/000282802762024611}
+}
+
+% [cite, L3 — broader framework] Wolak's later survey arguing that bid-based
+% wholesale electricity markets are uniquely suited for diagnosing market
+% power because of their data richness ("vast amounts of data each day about
+% the strategies firms employ"). Useful framing for the introduction.
+@article{wolak2010restructured,
+  author  = {Wolak, Frank A.},
+  title   = {Using Restructured Electricity Supply Industries to Understand Oligopoly Industry Outcomes},
+  journal = {Utilities Policy},
+  volume  = {18},
+  number  = {3},
+  pages   = {227--246},
+  year    = {2010}
+}
+
+% [baseline, L3] Cost-sensitive learning + CatBoost + hunter-prey optimisation
+% on China's electricity spot market; 98.29% identification accuracy on
+% generators' market-power abuse. No spatial structure, no counterfactual —
+% pure feature-based classification. This is exactly the kind of "non-spatial
+% baseline" L3 needs to beat to justify the GNN-counterfactual approach.
+@article{sun2025catboost,
+  author  = {Sun, Qian and Deng, Shan and Zhang, Yunyong and Zhong, Jiayu and Wu, Yansong},
+  title   = {Identification of Generators' Market Power Abuse Based on Hunter-Prey Optimisation and {CatBoost}},
+  journal = {Sustainable Energy Research},
+  volume  = {12},
+  pages   = {48},
+  year    = {2025},
+  doi     = {10.1186/s40807-025-00197-5}
+}
+
+% [baseline, L3] SMOTE for class imbalance + CMA-ES for hyperparameter search
+% + LightGBM for classification. 92.6% accuracy detecting collusion,
+% free-riding, and abnormal bidding. Multi-class anomaly taxonomy is more
+% useful than binary "manipulator vs honest" — worth lifting that taxonomy
+% into our L3 evaluation.
+@article{bai2026smote,
+  author  = {Bai, Yunxiao and Sun, Qian and Zhao, Weijia and Deng, Shan},
+  title   = {An Investigation into Detecting Anomalous Trading Patterns in Electricity Markets Utilizing a {SMOTE-CMAES-LightGBM} Model},
+  journal = {Discover Applied Sciences},
+  volume  = {8},
+  pages   = {157},
+  year    = {2026},
+  doi     = {10.1007/s42452-025-08173-w}
+}
+
+% [baseline, L3] Closest existing ML work to our residual framing in spirit:
+% unsupervised dimensionality reduction on historical bid-curve data + outlier
+% detection on the Nordic day-ahead market. Operates on bid-curve *shapes*,
+% not on a structural counterfactual dispatch — which is exactly the gap our
+% L1-as-counterfactual approach fills. Cite as the "closest related work" and
+% explain the difference in framing.
+@inproceedings{tiwari2022bidcurves,
+  author    = {Tiwari, Shweta and Bell, Gavin and Langseth, Helge and Ramampiaro, Heri},
+  title     = {Detection of Potential Manipulations in Electricity Market using Machine Learning Approaches},
+  booktitle = {Proceedings of the 11th International Conference on Pattern Recognition Applications and Methods (ICPRAM)},
+  year      = {2022},
+  publisher = {SciTePress}
+}
+
+% [TODO, L3] Earlier IEEE supervised-learning approach to collusion detection
+% in electricity markets. Not yet read — flag if/when L3 needs broader
+% baseline coverage.
+% URL: https://ieeexplore.ieee.org/document/9103239
+@article{ieee2020collusion,
+  author  = {{Verify authors at IEEE Xplore}},
+  title   = {Collusion Strategy Investigation and Detection for Generation Units in Electricity Market Using Supervised Learning Paradigm},
+  journal = {IEEE Transactions (verify)},
+  year    = {2020},
+  note    = {IEEE Xplore document 9103239; full citation to be filled in if used.}
+}
+
+% -----------------------------------------------------------------------------
+% L5a: Cross-grid generalization
+% -----------------------------------------------------------------------------
+
+% [TODO/cite, L5a] Universal Graph Convolutional Networks for power-system
+% reconfigurations. Reports zero-shot transferability across entirely
+% different topologies and dimensionalities (network restructuring + grid
+% expansions) without retraining. Author list not yet pulled.
+% URL: https://arxiv.org/abs/2509.08672
+@article{ugcn2025universal,
+  author  = {{Verify authors at arXiv 2509.08672}},
+  title   = {Universal Graph Learning for Power System Reconfigurations: Transfer Across Topology Variations},
+  journal = {arXiv preprint arXiv:2509.08672},
+  year    = {2025}
+}
+
+% [cite, L5a] LoRA (low-rank adaptation) + physics-based loss for adapting a
+% physics-informed self-attention GNN from medium-voltage to high-voltage
+% grids. Different cross-grid axis than ours (voltage regime vs. bus count),
+% but the recipe — keep most of the model frozen, adapt with low-rank deltas,
+% retain Kirchhoff consistency through the physics loss — is reusable for our
+% "few-shot adaptation on held-out grids" stretch goal.
+@article{karim2026lora,
+  author  = {Karim, Redwanul and Kim, Changhun and Conrad, Timon and Gourmelon, Nora and Oelhaf, Julian and Riebesel, David and Arias-Vergara, Tomas and Maier, Andreas and J{\"a}ger, Johann and Bayer, Siming},
+  title   = {Parameter-Efficient Domain Adaptation of Physics-Informed Self-Attention Based {GNNs} for {AC} Power Flow Prediction},
+  journal = {arXiv preprint arXiv:2602.18227},
+  year    = {2026}
+}

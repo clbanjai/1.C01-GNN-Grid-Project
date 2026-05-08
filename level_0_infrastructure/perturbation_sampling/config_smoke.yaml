@@ -1,0 +1,11 @@
+# Smoke-test config: small scenario count, fast wall-clock.
+case_name: case14
+n_scenarios: 100
+load_scale_low: 0.85
+load_scale_high: 1.15
+seed: 0
+
+n_workers: 2              # small grid, parallel overhead matters; keep workers low
+over_sample: 1.0
+
+out_dir: data

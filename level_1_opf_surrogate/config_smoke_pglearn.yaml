@@ -1,0 +1,18 @@
+# Smoke-test config: small dataset, few epochs, 2 folds. ~1 minute on a laptop.
+case_name: case14_pglearn
+data_path: ../level_0_infrastructure/data
+
+model: mpnn
+hidden_dim: 32
+num_layers: 2
+
+batch_size: 64
+epochs: 5
+lr: 1.0e-3
+k_folds: 2
+patience: 3
+seed: 0
+device: auto
+
+lambda_constraint: 5.0
+constraint_warmup_epochs: 2

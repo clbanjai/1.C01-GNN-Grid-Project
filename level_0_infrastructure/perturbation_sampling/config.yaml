@@ -1,0 +1,16 @@
+# Level 0 — AC OPF scenario generator (self-generated track).
+# Flat config. Every later level reads its own config; this one only feeds generate.py.
+
+# ---- grid ----
+case_name: case30         # any pandapower.networks.* (case14, case30, case57, case118, ...)
+n_scenarios: 5000        # target solved-OPF count (non-converged cases discarded)
+load_scale_low: 0.7       # multiply each load's P,Q by uniform[low, high] per scenario
+load_scale_high: 1.3
+seed: 0
+
+# ---- parallelism ----
+n_workers: 10             # 'auto' = cpu_count - 1; or set an integer; or 1 for sequential
+over_sample: 1.2          # generate 1.2 * n_scenarios attempts to absorb non-convergence
+
+# ---- output ----
+out_dir: data
