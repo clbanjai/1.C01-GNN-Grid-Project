@@ -66,6 +66,43 @@ def pick_device(spec: str) -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+def _level1_root() -> Path:
+    return Path(__file__).resolve().parent
+
+
+def _effective_data_directory(cfg_path_str: str, cli_override: str | None) -> Path:
+    """Directory that holds ``{{case_name}}_opf.npz`` files.
+
+    * ``--data-path`` always wins.
+    * Modal-style absolute ``/data/npz`` often does not exist on Windows; if that
+      path is missing as a directory, we fall back to
+      ``<repo>/level_0_infrastructure/data`` when it exists.
+    * Non-absolute YAML paths resolve against cwd and then ``level_1_opf_surrogate``.
+    """
+    if cli_override is not None:
+        return Path(cli_override).expanduser().resolve()
+
+    raw = Path(cfg_path_str).expanduser()
+    l1 = _level1_root()
+    repo = l1.parent
+    local_stash = repo / "level_0_infrastructure" / "data"
+
+    if raw.is_absolute():
+        if raw.is_dir():
+            return raw.resolve()
+        if local_stash.is_dir():
+            return local_stash.resolve()
+        return raw.resolve()
+
+    for base in (Path.cwd(), l1):
+        cand = (base / raw).resolve()
+        if cand.is_dir():
+            return cand
+    if local_stash.is_dir():
+        return local_stash.resolve()
+    return (l1 / raw).resolve()
+
+
 def predicted_cost_per_scenario(
     p_g_bus_pred: np.ndarray, gen_bus: np.ndarray,
     gen_c2: np.ndarray, gen_c1: np.ndarray, gen_c0: np.ndarray,
@@ -412,6 +449,12 @@ def main():
     parser.add_argument("--data-path", default=None,
                         help="Override cfg['data_path'] for every run.")
     parser.add_argument("--device", default="auto")
+    parser.add_argument(
+        "--comparison-basename",
+        default="comparison",
+        help="Stem for pooled outputs under runs-root: <stem>.csv and <stem>.json "
+             "(default: comparison).",
+    )
     args = parser.parse_args()
 
     runs_root = Path(args.runs_root)
@@ -434,7 +477,8 @@ def main():
         cfg = yaml.safe_load(open(cfg_path))
         if args.data_path:
             cfg["data_path"] = args.data_path
-        npz = Path(cfg["data_path"]) / f"{cfg['case_name']}_opf.npz"
+        data_dir = _effective_data_directory(str(cfg["data_path"]), args.data_path)
+        npz = data_dir / f"{cfg['case_name']}_opf.npz"
         if not npz.exists():
             print(f"skipping {run_dir}: missing data {npz}")
             continue
@@ -450,8 +494,9 @@ def main():
     _print_table(results)
 
     runs_root.mkdir(parents=True, exist_ok=True)
-    out_csv = runs_root / "comparison.csv"
-    out_json = runs_root / "comparison.json"
+    stem = (args.comparison_basename or "comparison").strip()
+    out_csv = runs_root / f"{stem}.csv"
+    out_json = runs_root / f"{stem}.json"
     flat_rows = [_flatten(r) for r in results]
     fieldnames = sorted({k for r in flat_rows for k in r.keys()})
     with open(out_csv, "w", newline="") as f:

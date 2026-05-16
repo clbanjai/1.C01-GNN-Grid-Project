@@ -77,6 +77,16 @@ def gaussian_pdf(x: np.ndarray, mu: float, sigma: float) -> np.ndarray:
     return np.exp(-0.5 * ((x - mu) / sigma) ** 2) / (sigma * np.sqrt(2 * np.pi))
 
 
+def _histogram_bin_count(values: np.ndarray, *, max_bins: int = 80) -> int:
+    """numpy/matplotlib histogram needs a nonempty value range except when bins == 1."""
+    x = np.asarray(values, dtype=np.float64).ravel()
+    x = x[np.isfinite(x)]
+    if x.size == 0:
+        return 1
+    lo, hi = float(np.min(x)), float(np.max(x))
+    return 1 if hi <= lo else max_bins
+
+
 def fit_best_gmm(x: np.ndarray, k_max: int = 4) -> tuple[GaussianMixture, int]:
     """Fit GMMs with K=1..k_max components and return the BIC-best one."""
     x = np.asarray(x, dtype=np.float64).reshape(-1, 1)
@@ -139,7 +149,11 @@ def _pick_binding_bus(data) -> int:
     score = binding + 0.5 * stds
     # avoid degenerate buses (constant voltage)
     score[stds < 1e-5] = -1
-    return int(np.argmax(score))
+    idx = int(np.argmax(score))
+    if score[idx] < 0:
+        # Voltages essentially flat everywhere for this corpus — avoid argmax([-1,..., -1])->0
+        return int(np.argmax(stds))
+    return idx
 
 
 def make_story_a(case: str, data, out_path: Path) -> None:
@@ -148,8 +162,8 @@ def make_story_a(case: str, data, out_path: Path) -> None:
     # --- (a) total system active load -------------------------------------
     total_load = data["p_d_pu"].sum(axis=1)
     ax = axes[0, 0]
-    ax.hist(total_load, bins=80, density=True, color=INPUT_COLOR,
-            edgecolor="white", alpha=0.85)
+    ax.hist(total_load, bins=_histogram_bin_count(total_load), density=True,
+            color=INPUT_COLOR, edgecolor="white", alpha=0.85)
     mu, sigma = float(total_load.mean()), float(total_load.std())
     xs = np.linspace(total_load.min(), total_load.max(), 400)
     ax.plot(xs, gaussian_pdf(xs, mu, sigma), color="black", lw=2.0,
@@ -165,8 +179,8 @@ def make_story_a(case: str, data, out_path: Path) -> None:
     load_idx = int(pd.mean(axis=0).argmax())
     pd_k = pd[:, load_idx]
     ax = axes[0, 1]
-    ax.hist(pd_k, bins=80, density=True, color=INPUT_COLOR,
-            edgecolor="white", alpha=0.85)
+    ax.hist(pd_k, bins=_histogram_bin_count(pd_k), density=True,
+            color=INPUT_COLOR, edgecolor="white", alpha=0.85)
     ax.set_xlabel(f"Active demand at load {load_idx} (pu)")
     ax.set_ylabel("Density")
     ax.set_title(f"(b) Single load {load_idx} — INPUT (PGLearn-perturbed)")
@@ -178,8 +192,8 @@ def make_story_a(case: str, data, out_path: Path) -> None:
     g = _pick_marginal_generator(data)
     pg_g = pg[:, g]
     ax = axes[1, 0]
-    ax.hist(pg_g, bins=80, density=True, color=OUTPUT_COLOR,
-            edgecolor="white", alpha=0.85)
+    ax.hist(pg_g, bins=_histogram_bin_count(pg_g), density=True,
+            color=OUTPUT_COLOR, edgecolor="white", alpha=0.85)
     ax.axvline(float(pmin[g]), color="black", linestyle="--", lw=1.4,
                label=fr"$P_{{\min}}={float(pmin[g]):.2f}$")
     ax.axvline(float(pmax[g]), color="black", linestyle="--", lw=1.4,
@@ -196,8 +210,8 @@ def make_story_a(case: str, data, out_path: Path) -> None:
     b = _pick_binding_bus(data)
     vm_b = vm[:, b]
     ax = axes[1, 1]
-    ax.hist(vm_b, bins=80, density=True, color=OUTPUT_COLOR,
-            edgecolor="white", alpha=0.85)
+    ax.hist(vm_b, bins=_histogram_bin_count(vm_b), density=True,
+            color=OUTPUT_COLOR, edgecolor="white", alpha=0.85)
     ax.axvline(float(vmin[b]), color="black", linestyle="--", lw=1.4,
                label=fr"$V_{{\min}}={float(vmin[b]):.2f}$")
     ax.axvline(float(vmax[b]), color="black", linestyle="--", lw=1.4,
