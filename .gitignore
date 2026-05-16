@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated data and run artifacts (per level): ignore whole trees
+**/data/**
+**/runs/
+
+# HDF5 payloads (often multi‑GB combined). Re-fetch via download_pglearn + ingest locally.
+*.h5
+*.h5.gz
+
+# Compressed OPF tensors / checkpoints / embeddings
+*.npz
+*.pt
+
+# Heavy generated figures — rebuild with local scripts
+**/distribution_viz/figs/*.png
+**/visualizations/figures/**/*.png
+
+# Optional: cloud-pulled training weights (large)
+**/runs_cloud/
+
+# Conda env if created locally inside the project
+.conda/
+envs/
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Julia (managed separately)
+julia files/results/
+**/Manifest.toml
+
+# Misc
+*.log
